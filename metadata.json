@@ -1,0 +1,8 @@
+{
+  "name": "ZTF Transient Observatory",
+  "description": "A real-time telemetry dashboard for monitoring astronomical transient events via the ALeRCE broker API, featuring interactive sky maps, light curves, and AI classifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
