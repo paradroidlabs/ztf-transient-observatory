@@ -9,7 +9,7 @@ async function startServer() {
   // ALeRCE Broker API Proxy Header
   app.get("/api/alerce", async (req, res) => {
     try {
-      const response = await fetch('https://api.alerce.online/ztf/v1/objects?page_size=30&order_by=lastmjd&order_mode=DESC');
+      const response = await fetch('https://api.alerce.online/ztf/v1/objects?page_size=30&order_by=firstmjd&order_mode=DESC');
       if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
       const data = await response.json();
       res.json(data);
