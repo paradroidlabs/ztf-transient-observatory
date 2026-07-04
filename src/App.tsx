@@ -577,18 +577,7 @@ export default function App() {
         
         addLog('IO', `Parsed ${parsedData.length} records. Pushing to cloud...`);
         
-        if (db) {
-            const transientsRef = collection(db, 'artifacts', appId, 'public', 'data', 'transients');
-            let batchCount = 0;
-            for (const item of parsedData) {
-               if(item.oid) {
-                   const docRef = doc(transientsRef, item.oid);
-                   await setDoc(docRef, item, { merge: true });
-                   batchCount++;
-               }
-            }
-            addLog('DB_WRITE', `Ingested ${batchCount} objects from local file.`);
-        } else {
+        {
             setAlerts(parsedData);
             addLog('IO', `Local state updated with imported objects.`);
         }
