@@ -575,23 +575,25 @@ export default function App() {
         const parsedData = JSON.parse(event.target?.result as string);
         if (!Array.isArray(parsedData)) throw new Error("JSON must be an array of objects");
         
-        addLog('IO', `Parsed ${parsedData.length} records. Pushing to cloud...`);
-        
-        if (db) {
-            const transientsRef = collection(db, 'artifacts', appId, 'public', 'data', 'transients');
-            let batchCount = 0;
-            for (const item of parsedData) {
-               if(item.oid) {
-                   const docRef = doc(transientsRef, item.oid);
-                   await setDoc(docRef, item, { merge: true });
-                   batchCount++;
-               }
+        addLog('IO', `Parsed ${parsedData.length} records. Merging into local store...`);
+
+        const ingested = parsedData.filter((item: any) => item?.oid);
+
+        setAlerts(prev => {
+          const merged = [...ingested];
+          const ingestedIds = new Set(ingested.map((i: any) => i.oid));
+          for (const p of prev) {
+            if (!ingestedIds.has(p.oid)) {
+              merged.push(p);
             }
-            addLog('DB_WRITE', `Ingested ${batchCount} objects from local file.`);
-        } else {
-            setAlerts(parsedData);
-            addLog('IO', `Local state updated with imported objects.`);
-        }
+          }
+          merged.sort((a, b) => (b.lastmjd || 0) - (a.lastmjd || 0));
+          const limited = merged.slice(0, 100);
+          localStorage.setItem(`alerce_cache_${appId}`, JSON.stringify(limited));
+          return limited;
+        });
+
+        addLog('DB_WRITE', `Ingested ${ingested.length} objects from local file.`);
       } catch (err: any) {
         addLog('ERROR', 'File ingest failed', err.message);
       }
